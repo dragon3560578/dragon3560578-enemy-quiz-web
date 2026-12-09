@@ -1,0 +1,14 @@
+name: pages-check
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+permissions: { contents: write, pages: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sleep 60
+          mkdir s && cd s
+          curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" https://api.github.com/repos/${{ github.repository }}/pages > pages.json || true
+          curl -s -o /dev/null -w "%{http_code}" https://dragon3560578.github.io/enemy-quiz-web/ > http.txt || true
+          git init -q && git checkout -q -b status && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add . && git commit -qm status && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" status
